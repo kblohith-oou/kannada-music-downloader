@@ -3,68 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ಕನ್ನಡ ಹಾಡುಗಳು | Kannada Songs Downloader</title>
+  <title>ಕನ್ನಡ ಹಾಡುಗಳು | Kannada Classics & Audio Hub</title>
+  <meta name="description" content="Stream and download free public-domain Kannada Dasa Sahitya and classic songs in one click. Built with Node.js, Express, and Web Audio API." />
   <link rel="icon" href="/images.jpeg" />
   <link rel="apple-touch-icon" href="/images.jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      --bg: #121216;
-      --card: #1c1c24;
-      --card-hover: #252530;
+      --bg: #09090b;
+      --surface: rgba(24, 24, 30, 0.72);
+      --surface-solid: #141419;
+      --card-hover: rgba(39, 39, 49, 0.85);
       --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #2e2e3a;
+      --accent-glow: rgba(245, 158, 11, 0.25);
+      --accent-hover: #fbbf24;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(245, 158, 11, 0.45);
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.14), transparent),
+        radial-gradient(circle at 85% 20%, rgba(220, 38, 38, 0.06), transparent 40%);
       color: var(--text);
-      padding-bottom: 110px;
+      min-height: 100vh;
+      padding-bottom: 130px;
+      -webkit-font-smoothing: antialiased;
     }
 
     header {
-      background: linear-gradient(135deg, #2b1215, #1c1917);
-      border-bottom: 2px solid var(--accent);
-      padding: 28px 20px;
+      padding: 44px 20px 28px;
       text-align: center;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
     header h1 {
-      font-size: 1.9rem;
-      color: var(--accent);
-      margin-bottom: 6px;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 30%, #fcd34d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
     }
 
     header p {
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 1rem;
+      max-width: 560px;
+      margin: 0 auto 18px;
+      line-height: 1.5;
+    }
+
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-share {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(37, 211, 102, 0.12);
+      color: #4ade80;
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-share:hover {
+      background: rgba(37, 211, 102, 0.2);
+      transform: translateY(-1px);
     }
 
     .container {
-      max-width: 960px;
-      margin: 24px auto;
-      padding: 0 16px;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 18px;
     }
 
     .status-banner {
       display: none;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       color: #fde68a;
       padding: 12px 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       margin-bottom: 16px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      backdrop-filter: blur(10px);
     }
 
-    .status-banner.active {
-      display: block;
-    }
+    .status-banner.active { display: block; }
 
     .toolbar {
       display: flex;
@@ -72,30 +134,37 @@
       gap: 12px;
       align-items: center;
       justify-content: space-between;
-      background: var(--card);
-      padding: 16px;
-      border-radius: 12px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 14px 16px;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 20px;
       position: sticky;
-      top: 10px;
-      z-index: 10;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      top: 12px;
+      z-index: 15;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
 
     .search-box {
       flex: 1;
-      min-width: 200px;
-      padding: 10px 14px;
-      border-radius: 8px;
+      min-width: 220px;
+      padding: 11px 16px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: rgba(9, 9, 11, 0.65);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.93rem;
+      font-family: inherit;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .search-box:focus { border-color: var(--accent); }
+    .search-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
 
     .actions {
       display: flex;
@@ -109,75 +178,105 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
+      color: var(--muted);
       user-select: none;
-      margin-right: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: color 0.2s;
     }
 
+    .select-all-label:hover { color: var(--text); }
+
     input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
     .btn-secondary {
-      background: var(--bg);
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      font-family: inherit;
       cursor: pointer;
-      transition: border-color 0.2s;
+      transition: all 0.2s ease;
     }
 
-    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
 
     .btn-download {
-      background: var(--accent);
-      color: #111;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #09090b;
       border: none;
       padding: 10px 18px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      font-family: inherit;
       cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+      transition: all 0.2s ease;
     }
 
-    .btn-download:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-download:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-download:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.4);
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    }
+
+    .btn-download:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
 
     .song-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
     .song-item {
       display: flex;
       align-items: center;
       gap: 14px;
-      background: var(--card);
+      background: var(--surface);
       padding: 12px 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      transition: background 0.15s, border-color 0.15s;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    .song-item:hover { background: var(--card-hover); }
+    .song-item:hover {
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+
     .song-item.selected {
-      border-color: var(--accent);
+      border-color: var(--border-strong);
       background: rgba(245, 158, 11, 0.08);
     }
 
+    .song-item.playing {
+      border-color: rgba(245, 158, 11, 0.7);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.1);
+    }
+
     .play-btn {
-      background: var(--bg);
+      background: rgba(255, 255, 255, 0.05);
       color: var(--accent);
       border: 1px solid var(--border);
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       cursor: pointer;
       font-size: 0.9rem;
@@ -185,9 +284,16 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: all 0.2s ease;
     }
 
-    .play-btn:hover { border-color: var(--accent); }
+    .play-btn:hover,
+    .song-item.playing .play-btn {
+      background: var(--accent);
+      color: #09090b;
+      border-color: var(--accent);
+      transform: scale(1.05);
+    }
 
     .song-info {
       flex: 1;
@@ -197,7 +303,7 @@
 
     .song-title {
       font-weight: 600;
-      font-size: 1rem;
+      font-size: 0.98rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -206,318 +312,11 @@
     .song-meta {
       font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .single-dl {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.85rem;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    .single-dl:hover { color: var(--text); border-color: var(--muted); }
-
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--muted);
-      background: var(--card);
-      border-radius: 12px;
-      border: 1px dashed var(--border);
-    }
-
-    .player-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #18181f;
-      border-top: 1px solid var(--border);
-      padding: 12px 20px;
-      display: none;
+      margin-top: 3px;
+      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      z-index: 20;
+      gap: 8px;
     }
 
-    .player-bar.active { display: flex; }
-
-    .now-playing {
-      font-size: 0.9rem;
-      max-width: 280px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .now-playing span { color: var(--accent); font-weight: 600; }
-
-    audio { flex: 1; max-width: 550px; height: 38px; }
-  </style>
-</head>
-<body>
-
-  <header>
-    <h1>ಕನ್ನಡ ಹಾಡುಗಳು • Kannada Songs Hub</h1>
-    <p>Select all the Kannada songs you want and download them together in one click</p>
-  </header>
-
-  <div class="container">
-    <div id="statusBanner" class="status-banner"></div>
-
-    <div class="toolbar">
-      <input
-        type="text"
-        id="searchInput"
-        class="search-box"
-        placeholder="Search Kannada songs (e.g., Sharade, ದೇಶ)..."
-      />
-
-      <div class="actions">
-        <label class="select-all-label">
-          <input type="checkbox" id="selectAllCheckbox" />
-          <span>Select All (<span id="visibleCount">0</span>)</span>
-        </label>
-
-        <input type="file" id="uploadInput" multiple accept="audio/*" hidden />
-        <button id="uploadBtn" class="btn-secondary">+ Add Songs</button>
-        <button id="seedBtn" class="btn-secondary" title="Load free Public Domain Kannada songs">Load Classics</button>
-
-        <button id="downloadBtn" class="btn-download" disabled>
-          Download Selected (0)
-        </button>
-      </div>
-    </div>
-
-    <div id="songList" class="song-list">
-      <div class="empty-state">Loading songs...</div>
-    </div>
-  </div>
-
-  <div id="playerBar" class="player-bar">
-    <div class="now-playing">Playing: <span id="nowPlayingTitle">-</span></div>
-    <audio id="audioPlayer" controls></audio>
-  </div>
-
-  <script>
-    let allSongs = [];
-    const selectedSet = new Set();
-    let currentPlayingFile = null;
-    let pollTimer = null;
-
-    const songListEl = document.getElementById('songList');
-    const searchInput = document.getElementById('searchInput');
-    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
-    const visibleCountEl = document.getElementById('visibleCount');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const uploadBtn = document.getElementById('uploadBtn');
-    const uploadInput = document.getElementById('uploadInput');
-    const seedBtn = document.getElementById('seedBtn');
-    const statusBanner = document.getElementById('statusBanner');
-    const playerBar = document.getElementById('playerBar');
-    const audioPlayer = document.getElementById('audioPlayer');
-    const nowPlayingTitle = document.getElementById('nowPlayingTitle');
-
-    function formatBytes(bytes) {
-      if (bytes === 0) return '0 B';
-      const mb = bytes / (1024 * 1024);
-      return mb >= 1 ? `${mb.toFixed(2)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
-    }
-
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
-    function getFilteredSongs() {
-      const query = searchInput.value.trim().toLowerCase();
-      if (!query) return allSongs;
-      return allSongs.filter(s =>
-        s.title.toLowerCase().includes(query) ||
-        s.filename.toLowerCase().includes(query)
-      );
-    }
-
-    function updateControls() {
-      const filtered = getFilteredSongs();
-      visibleCountEl.textContent = filtered.length;
-
-      selectAllCheckbox.checked =
-        filtered.length > 0 && filtered.every(s => selectedSet.has(s.filename));
-
-      let totalSize = 0;
-      for (const song of allSongs) {
-        if (selectedSet.has(song.filename)) totalSize += song.size;
-      }
-
-      downloadBtn.disabled = selectedSet.size === 0;
-      downloadBtn.textContent = selectedSet.size > 0
-        ? `Download ${selectedSet.size} Song${selectedSet.size > 1 ? 's' : ''} (${formatBytes(totalSize)})`
-        : 'Download Selected (0)';
-    }
-
-    function renderSongs() {
-      const filtered = getFilteredSongs();
-
-      if (allSongs.length === 0) {
-        songListEl.innerHTML = `
-          <div class="empty-state">
-            <h3>No songs loaded yet</h3>
-            <p style="margin-top: 8px;">Click <strong>Load Classics</strong> for free Public Domain Kannada songs, or click <strong>+ Add Songs</strong> to upload your own.</p>
-          </div>`;
-        updateControls();
-        return;
-      }
-
-      if (filtered.length === 0) {
-        songListEl.innerHTML = `<div class="empty-state">No songs match "${escapeHtml(searchInput.value)}"</div>`;
-        updateControls();
-        return;
-      }
-
-      songListEl.innerHTML = '';
-      filtered.forEach(song => {
-        const isSelected = selectedSet.has(song.filename);
-        const isPlaying = currentPlayingFile === song.filename && !audioPlayer.paused;
-
-        const row = document.createElement('div');
-        row.className = `song-item ${isSelected ? 'selected' : ''}`;
-
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = isSelected;
-        checkbox.addEventListener('change', () => toggleSelection(song.filename));
-
-        const playBtn = document.createElement('button');
-        playBtn.className = 'play-btn';
-        playBtn.title = 'Preview Song';
-        playBtn.textContent = isPlaying ? '❚❚' : '▶';
-        playBtn.addEventListener('click', () => playSong(song));
-
-        const info = document.createElement('div');
-        info.className = 'song-info';
-        info.innerHTML = `
-          <div class="song-title">${escapeHtml(song.title)}</div>
-          <div class="song-meta">${song.format} • ${formatBytes(song.size)}</div>
-        `;
-        info.addEventListener('click', () => toggleSelection(song.filename));
-
-        const singleLink = document.createElement('a');
-        singleLink.className = 'single-dl';
-        singleLink.href = `/api/download/${encodeURIComponent(song.filename)}`;
-        singleLink.textContent = 'Save';
-
-        row.append(checkbox, playBtn, info, singleLink);
-        songListEl.appendChild(row);
-      });
-
-      updateControls();
-    }
-
-    function toggleSelection(filename) {
-      if (selectedSet.has(filename)) selectedSet.delete(filename);
-      else selectedSet.add(filename);
-      renderSongs();
-    }
-
-    function playSong(song) {
-      if (currentPlayingFile === song.filename) {
-        audioPlayer.paused ? audioPlayer.play() : audioPlayer.pause();
-        renderSongs();
-        return;
-      }
-      currentPlayingFile = song.filename;
-      nowPlayingTitle.textContent = song.title;
-      audioPlayer.src = `/api/stream/${encodeURIComponent(song.filename)}`;
-      playerBar.classList.add('active');
-      audioPlayer.play();
-      renderSongs();
-    }
-
-    audioPlayer.addEventListener('play', renderSongs);
-    audioPlayer.addEventListener('pause', renderSongs);
-
-    selectAllCheckbox.addEventListener('change', (e) => {
-      const filtered = getFilteredSongs();
-      filtered.forEach(s => e.target.checked ? selectedSet.add(s.filename) : selectedSet.delete(s.filename));
-      renderSongs();
-    });
-
-    searchInput.addEventListener('input', renderSongs);
-
-    uploadBtn.addEventListener('click', () => uploadInput.click());
-    uploadInput.addEventListener('change', async () => {
-      if (!uploadInput.files.length) return;
-      const formData = new FormData();
-      for (const file of uploadInput.files) {
-        formData.append('songs', file);
-      }
-      uploadBtn.textContent = 'Uploading...';
-      uploadBtn.disabled = true;
-      try {
-        await fetch('/api/upload', { method: 'POST', body: formData });
-        uploadInput.value = '';
-        await loadSongs();
-      } finally {
-        uploadBtn.textContent = '+ Add Songs';
-        uploadBtn.disabled = false;
-      }
-    });
-
-    seedBtn.addEventListener('click', async () => {
-      await fetch('/api/seed', { method: 'POST' });
-      loadSongs();
-    });
-
-    downloadBtn.addEventListener('click', () => {
-      if (selectedSet.size === 0) return;
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = '/api/download-zip';
-
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'songs';
-      input.value = JSON.stringify(Array.from(selectedSet));
-
-      form.appendChild(input);
-      document.body.appendChild(form);
-      form.submit();
-      document.body.removeChild(form);
-    });
-
-    async function loadSongs() {
-      try {
-        const res = await fetch('/api/songs');
-        const data = await res.json();
-        allSongs = data.songs || [];
-
-        if (data.seedStatus) {
-          statusBanner.textContent = data.seedStatus;
-          statusBanner.classList.add('active');
-        } else {
-          statusBanner.classList.remove('active');
-        }
-
-        renderSongs();
-
-        if (data.isSeeding && !pollTimer) {
-          pollTimer = setInterval(loadSongs, 2000);
-        } else if (!data.isSeeding && pollTimer) {
-          clearInterval(pollTimer);
-          pollTimer = null;
-        }
-      } catch (err) {
-        songListEl.innerHTML = `<div class="empty-state">Failed to load songs from server.</div>`;
-      }
-    }
-
-    loadSongs();
-  </script>
-</body>
-</html>
+    .format-pill {
+      
