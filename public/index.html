@@ -9,9 +9,8 @@
       --bg: #121216;
       --card: #1c1c24;
       --card-hover: #252530;
-      --accent: #f59e0b; /* Warm Karnataka gold/amber */
+      --accent: #f59e0b;
       --accent-hover: #d97706;
-      --crimson: #dc2626;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --border: #2e2e3a;
@@ -45,9 +44,24 @@
     }
 
     .container {
-      max-width: 900px;
+      max-width: 960px;
       margin: 24px auto;
       padding: 0 16px;
+    }
+
+    .status-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--accent);
+      color: #fde68a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    .status-banner.active {
+      display: block;
     }
 
     .toolbar {
@@ -69,7 +83,7 @@
 
     .search-box {
       flex: 1;
-      min-width: 220px;
+      min-width: 200px;
       padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -79,14 +93,12 @@
       outline: none;
     }
 
-    .search-box:focus {
-      border-color: var(--accent);
-    }
+    .search-box:focus { border-color: var(--accent); }
 
     .actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -95,8 +107,9 @@
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       user-select: none;
+      margin-right: 4px;
     }
 
     input[type="checkbox"] {
@@ -105,6 +118,19 @@
       accent-color: var(--accent);
       cursor: pointer;
     }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent); }
 
     .btn-download {
       background: var(--accent);
@@ -118,14 +144,8 @@
       transition: background 0.2s, opacity 0.2s;
     }
 
-    .btn-download:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-download:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-download:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-download:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .song-list {
       display: flex;
@@ -144,10 +164,7 @@
       transition: background 0.15s, border-color 0.15s;
     }
 
-    .song-item:hover {
-      background: var(--card-hover);
-    }
-
+    .song-item:hover { background: var(--card-hover); }
     .song-item.selected {
       border-color: var(--accent);
       background: rgba(245, 158, 11, 0.08);
@@ -168,9 +185,7 @@
       flex-shrink: 0;
     }
 
-    .play-btn:hover {
-      border-color: var(--accent);
-    }
+    .play-btn:hover { border-color: var(--accent); }
 
     .song-info {
       flex: 1;
@@ -201,10 +216,7 @@
       border: 1px solid var(--border);
     }
 
-    .single-dl:hover {
-      color: var(--text);
-      border-color: var(--muted);
-    }
+    .single-dl:hover { color: var(--text); border-color: var(--muted); }
 
     .empty-state {
       text-align: center;
@@ -230,9 +242,7 @@
       z-index: 20;
     }
 
-    .player-bar.active {
-      display: flex;
-    }
+    .player-bar.active { display: flex; }
 
     .now-playing {
       font-size: 0.9rem;
@@ -242,16 +252,9 @@
       text-overflow: ellipsis;
     }
 
-    .now-playing span {
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .now-playing span { color: var(--accent); font-weight: 600; }
 
-    audio {
-      flex: 1;
-      max-width: 550px;
-      height: 38px;
-    }
+    audio { flex: 1; max-width: 550px; height: 38px; }
   </style>
 </head>
 <body>
@@ -262,12 +265,14 @@
   </header>
 
   <div class="container">
+    <div id="statusBanner" class="status-banner"></div>
+
     <div class="toolbar">
       <input
         type="text"
         id="searchInput"
         class="search-box"
-        placeholder="Search Kannada songs (e.g., Mungaru, ಹಾಡು)..."
+        placeholder="Search Kannada songs (e.g., Sharade, ದೇಶ)..."
       />
 
       <div class="actions">
@@ -275,6 +280,10 @@
           <input type="checkbox" id="selectAllCheckbox" />
           <span>Select All (<span id="visibleCount">0</span>)</span>
         </label>
+
+        <input type="file" id="uploadInput" multiple accept="audio/*" hidden />
+        <button id="uploadBtn" class="btn-secondary">+ Add Songs</button>
+        <button id="seedBtn" class="btn-secondary" title="Load free Public Domain Kannada songs">Load Classics</button>
 
         <button id="downloadBtn" class="btn-download" disabled>
           Download Selected (0)
@@ -287,7 +296,6 @@
     </div>
   </div>
 
-  <!-- Audio Preview Bar -->
   <div id="playerBar" class="player-bar">
     <div class="now-playing">Playing: <span id="nowPlayingTitle">-</span></div>
     <audio id="audioPlayer" controls></audio>
@@ -297,12 +305,17 @@
     let allSongs = [];
     const selectedSet = new Set();
     let currentPlayingFile = null;
+    let pollTimer = null;
 
     const songListEl = document.getElementById('songList');
     const searchInput = document.getElementById('searchInput');
     const selectAllCheckbox = document.getElementById('selectAllCheckbox');
     const visibleCountEl = document.getElementById('visibleCount');
     const downloadBtn = document.getElementById('downloadBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadInput = document.getElementById('uploadInput');
+    const seedBtn = document.getElementById('seedBtn');
+    const statusBanner = document.getElementById('statusBanner');
     const playerBar = document.getElementById('playerBar');
     const audioPlayer = document.getElementById('audioPlayer');
     const nowPlayingTitle = document.getElementById('nowPlayingTitle');
@@ -311,6 +324,12 @@
       if (bytes === 0) return '0 B';
       const mb = bytes / (1024 * 1024);
       return mb >= 1 ? `${mb.toFixed(2)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
     }
 
     function getFilteredSongs() {
@@ -326,12 +345,9 @@
       const filtered = getFilteredSongs();
       visibleCountEl.textContent = filtered.length;
 
-      // Check if all currently visible songs are selected
-      const allVisibleSelected =
+      selectAllCheckbox.checked =
         filtered.length > 0 && filtered.every(s => selectedSet.has(s.filename));
-      selectAllCheckbox.checked = allVisibleSelected;
 
-      // Calculate total size of selected songs
       let totalSize = 0;
       for (const song of allSongs) {
         if (selectedSet.has(song.filename)) totalSize += song.size;
@@ -349,15 +365,15 @@
       if (allSongs.length === 0) {
         songListEl.innerHTML = `
           <div class="empty-state">
-            <h3>No songs found in the "songs" folder</h3>
-            <p style="margin-top: 8px;">Add .mp3, .m4a, or .wav files to the <code>songs/</code> directory and refresh.</p>
+            <h3>No songs loaded yet</h3>
+            <p style="margin-top: 8px;">Click <strong>Load Classics</strong> for free Public Domain Kannada songs, or click <strong>+ Add Songs</strong> to upload your own.</p>
           </div>`;
         updateControls();
         return;
       }
 
       if (filtered.length === 0) {
-        songListEl.innerHTML = `<div class="empty-state">No songs match "${searchInput.value}"</div>`;
+        songListEl.innerHTML = `<div class="empty-state">No songs match "${escapeHtml(searchInput.value)}"</div>`;
         updateControls();
         return;
       }
@@ -373,9 +389,7 @@
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.checked = isSelected;
-        checkbox.addEventListener('change', () => {
-          toggleSelection(song.filename);
-        });
+        checkbox.addEventListener('change', () => toggleSelection(song.filename));
 
         const playBtn = document.createElement('button');
         playBtn.className = 'play-btn';
@@ -395,7 +409,6 @@
         singleLink.className = 'single-dl';
         singleLink.href = `/api/download/${encodeURIComponent(song.filename)}`;
         singleLink.textContent = 'Save';
-        singleLink.title = 'Download this song individually';
 
         row.append(checkbox, playBtn, info, singleLink);
         songListEl.appendChild(row);
@@ -405,25 +418,17 @@
     }
 
     function toggleSelection(filename) {
-      if (selectedSet.has(filename)) {
-        selectedSet.delete(filename);
-      } else {
-        selectedSet.add(filename);
-      }
+      if (selectedSet.has(filename)) selectedSet.delete(filename);
+      else selectedSet.add(filename);
       renderSongs();
     }
 
     function playSong(song) {
       if (currentPlayingFile === song.filename) {
-        if (audioPlayer.paused) {
-          audioPlayer.play();
-        } else {
-          audioPlayer.pause();
-        }
+        audioPlayer.paused ? audioPlayer.play() : audioPlayer.pause();
         renderSongs();
         return;
       }
-
       currentPlayingFile = song.filename;
       nowPlayingTitle.textContent = song.title;
       audioPlayer.src = `/api/stream/${encodeURIComponent(song.filename)}`;
@@ -437,20 +442,38 @@
 
     selectAllCheckbox.addEventListener('change', (e) => {
       const filtered = getFilteredSongs();
-      if (e.target.checked) {
-        filtered.forEach(s => selectedSet.add(s.filename));
-      } else {
-        filtered.forEach(s => selectedSet.delete(s.filename));
-      }
+      filtered.forEach(s => e.target.checked ? selectedSet.add(s.filename) : selectedSet.delete(s.filename));
       renderSongs();
     });
 
     searchInput.addEventListener('input', renderSongs);
 
-    // Submit a hidden form POST so the browser streams the ZIP directly to disk
+    uploadBtn.addEventListener('click', () => uploadInput.click());
+    uploadInput.addEventListener('change', async () => {
+      if (!uploadInput.files.length) return;
+      const formData = new FormData();
+      for (const file of uploadInput.files) {
+        formData.append('songs', file);
+      }
+      uploadBtn.textContent = 'Uploading...';
+      uploadBtn.disabled = true;
+      try {
+        await fetch('/api/upload', { method: 'POST', body: formData });
+        uploadInput.value = '';
+        await loadSongs();
+      } finally {
+        uploadBtn.textContent = '+ Add Songs';
+        uploadBtn.disabled = false;
+      }
+    });
+
+    seedBtn.addEventListener('click', async () => {
+      await fetch('/api/seed', { method: 'POST' });
+      loadSongs();
+    });
+
     downloadBtn.addEventListener('click', () => {
       if (selectedSet.size === 0) return;
-
       const form = document.createElement('form');
       form.method = 'POST';
       form.action = '/api/download-zip';
@@ -466,17 +489,27 @@
       document.body.removeChild(form);
     });
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
-
     async function loadSongs() {
       try {
         const res = await fetch('/api/songs');
-        allSongs = await res.json();
+        const data = await res.json();
+        allSongs = data.songs || [];
+
+        if (data.seedStatus) {
+          statusBanner.textContent = data.seedStatus;
+          statusBanner.classList.add('active');
+        } else {
+          statusBanner.classList.remove('active');
+        }
+
         renderSongs();
+
+        if (data.isSeeding && !pollTimer) {
+          pollTimer = setInterval(loadSongs, 2000);
+        } else if (!data.isSeeding && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
       } catch (err) {
         songListEl.innerHTML = `<div class="empty-state">Failed to load songs from server.</div>`;
       }
