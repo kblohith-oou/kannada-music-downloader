@@ -528,7 +528,6 @@
     const searchInput = document.getElementById('searchInput');
     const selectAllCheckbox = document.getElementById('selectAllCheckbox');
     const visibleCountEl = document.getElementById('visibleCount');
-    const downloadBtn = document.getElementById('downloadBtn');
     const uploadBtn = document.getElementById('uploadBtn');
     const uploadInput = document.getElementById('uploadInput');
     const seedBtn = document.getElementById('seedBtn');
@@ -595,7 +594,6 @@
 
     function updateControls() {
       const filtered = getFilteredSongs();
-      visibleCountEl.textContent = filtered.length;
 
       selectAllCheckbox.checked =
         filtered.length > 0 && filtered.every(s => selectedSet.has(s.filename));
